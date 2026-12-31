@@ -1,0 +1,19 @@
+[package]
+name = "xtop-layer-net"
+version = "0.0.1"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.87"
+description = "Continuous network monitor layer for xtop"
+repository = "https://github.com/xtop-layers/net"
+
+[[bin]]
+name = "xtop-layer-net"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sinf = "0.1.3"
+xtop-addon-api = "0.0.1"
+xtop-layer-api = "0.0.1"

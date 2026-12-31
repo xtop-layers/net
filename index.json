@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0.0.1",
+  "entries": [
+    {
+      "name": "net",
+      "description": "Continuous network monitor: interfaces, traffic, packets, errors, routes, DNS and network processes",
+      "version": "0.0.1",
+      "kind": "layer",
+      "runtime": "native",
+      "path": ".",
+      "sdk_version": "0.0.1",
+      "min_xtop_version": "0.1.3"
+    }
+  ]
+}

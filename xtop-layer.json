@@ -1,0 +1,88 @@
+{
+  "manifest_version": 1,
+  "name": "net",
+  "version": "0.0.1",
+  "description": "Continuous network monitor: interfaces, traffic, packets, errors, routes, DNS and network processes",
+  "kind": "layer",
+  "runtime": "native",
+  "entry": "xtop-layer-net",
+  "sdk_version": "0.0.1",
+  "min_xtop_version": "0.1.3",
+  "limits": {
+    "render_timeout_ms": 80,
+    "describe_timeout_ms": 5000,
+    "command_timeout_ms": 30000,
+    "memory_mb": 64,
+    "output_kb": 256,
+    "max_scene_nodes": 512,
+    "max_draw_ops": 512
+  },
+  "commands": [
+    {
+      "name": "summary",
+      "description": "One-shot network summary (rates, bytes, packets, interfaces)",
+      "usage": "xtop net summary [--json] [--all]",
+      "flags": [
+        { "name": "json", "description": "Print machine-readable JSON", "takes_value": false },
+        { "name": "all", "description": "Include loopback and inactive interfaces", "takes_value": false }
+      ]
+    },
+    {
+      "name": "interfaces",
+      "description": "List network interfaces with bytes, packets, errors and link details",
+      "usage": "xtop net interfaces [--json] [--all]",
+      "flags": [
+        { "name": "json", "description": "Print machine-readable JSON", "takes_value": false },
+        { "name": "all", "description": "Include loopback and inactive interfaces", "takes_value": false }
+      ]
+    },
+    {
+      "name": "processes",
+      "description": "List processes with TCP network usage, sorted by received, transmitted or total bytes",
+      "usage": "xtop net processes [--json] [--limit <n>] [--sort <rx|tx|total>]",
+      "flags": [
+        { "name": "json", "description": "Print machine-readable JSON", "takes_value": false },
+        { "name": "limit", "description": "Maximum number of processes", "takes_value": true, "value_name": "n" },
+        { "name": "sort", "description": "Sort key: rx, tx or total (default total)", "takes_value": true, "value_name": "key" }
+      ]
+    },
+    {
+      "name": "routes",
+      "description": "Print the system routing table",
+      "usage": "xtop net routes [--json]",
+      "flags": [
+        { "name": "json", "description": "Print machine-readable JSON", "takes_value": false }
+      ]
+    },
+    {
+      "name": "dns",
+      "description": "Print the configured DNS servers",
+      "usage": "xtop net dns [--json]",
+      "flags": [
+        { "name": "json", "description": "Print machine-readable JSON", "takes_value": false }
+      ]
+    }
+  ],
+  "actions": [
+    { "id": "refresh", "title": "Reset traffic history", "description": "Clear the sparkline history buffers", "keys": ["r"] },
+    { "id": "toggle_compact", "title": "Toggle compact layout", "description": "Switch between full and compact sections", "keys": ["c"] },
+    { "id": "select_next", "title": "Select next process", "description": "Move selection to the next network process", "keys": ["j", "down"] },
+    { "id": "select_prev", "title": "Select previous process", "description": "Move selection to the previous network process", "keys": ["k", "up"] },
+    { "id": "cycle_sort", "title": "Cycle process sort", "description": "Sort network processes by total, received or transmitted bytes", "keys": ["s"] }
+  ],
+  "config": {
+    "fields": [
+      { "key": "compact", "label": "Compact", "description": "Use the compact responsive layout", "kind": "bool", "default": false },
+      { "key": "interfaces", "label": "Interfaces", "description": "Maximum interfaces shown in the table", "kind": "integer", "default": 4 },
+      { "key": "processes", "label": "Processes", "description": "Maximum network processes shown", "kind": "integer", "default": 8 },
+      { "key": "history", "label": "History", "description": "Traffic history points for sparklines", "kind": "integer", "default": 60 },
+      { "key": "summary_height", "label": "Summary height", "description": "Summary panel height in rows", "kind": "integer", "default": 4 },
+      { "key": "interfaces_height", "label": "Interfaces height", "description": "Interfaces panel height in rows", "kind": "integer", "default": 8 },
+      { "key": "processes_height", "label": "Processes height", "description": "Network processes panel height in rows", "kind": "integer", "default": 9 },
+      { "key": "show_routes", "label": "Show routes", "description": "Show the routing table section", "kind": "bool", "default": true },
+      { "key": "show_dns", "label": "Show DNS", "description": "Show the DNS and link section", "kind": "bool", "default": true },
+      { "key": "show_errors", "label": "Show errors", "description": "Show an errors/drops column in the interface table", "kind": "bool", "default": true }
+    ]
+  },
+  "state": ["selection", "sort"]
+}

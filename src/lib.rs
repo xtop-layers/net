@@ -6,6 +6,7 @@ mod actions;
 mod app;
 mod commands;
 mod description;
+mod extra;
 mod render;
 
 pub use app::{handle, NetLayer};

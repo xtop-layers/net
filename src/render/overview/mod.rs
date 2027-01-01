@@ -1,62 +1,34 @@
-//! Overview panel: aggregate rates, packet rates and Draw sparklines.
+//! Overview panel: aggregate rates, alerts and Draw sparklines.
 
 mod draw;
 mod spans;
+mod stats;
+
+pub(crate) use stats::Stats;
 
 use xtop_addon_api::model::SystemSnapshot;
-use xtop_addon_api::widget::Align;
-use xtop_addon_api::widget::Border;
+use xtop_addon_api::widget::{Align, Border};
 use xtop_layer_api::scene::{
     PanelNode, SceneNode, Size, SplitChild, SplitDirection, SplitNode, TextNode,
 };
 use xtop_layer_api::LayerTheme;
 
+use crate::extra::ExtraData;
+
 use super::config::Config;
 use super::history::History;
-
-pub(crate) struct Stats {
-    pub rx_speed: f64,
-    pub tx_speed: f64,
-    pub rx_total: u64,
-    pub tx_total: u64,
-    pub rx_packets: u64,
-    pub tx_packets: u64,
-    pub errors: u64,
-    pub dropped: u64,
-    pub active: usize,
-}
 
 pub(crate) fn node(
     snapshot: &SystemSnapshot,
     history: &History,
     theme: &LayerTheme,
-    _cfg: &Config,
+    extra: &ExtraData,
+    cfg: &Config,
+    compact: bool,
 ) -> SceneNode {
-    let stats = Stats {
-        rx_speed: snapshot.networks.iter().map(|net| net.rx_speed).sum(),
-        tx_speed: snapshot.networks.iter().map(|net| net.tx_speed).sum(),
-        rx_total: snapshot.networks.iter().map(|net| net.received).sum(),
-        tx_total: snapshot.networks.iter().map(|net| net.transmitted).sum(),
-        rx_packets: snapshot.networks.iter().map(|net| net.rx_packets).sum(),
-        tx_packets: snapshot.networks.iter().map(|net| net.tx_packets).sum(),
-        errors: snapshot
-            .networks
-            .iter()
-            .map(|net| net.rx_errors + net.tx_errors)
-            .sum(),
-        dropped: snapshot
-            .networks
-            .iter()
-            .map(|net| net.rx_dropped + net.tx_dropped)
-            .sum(),
-        active: snapshot
-            .networks
-            .iter()
-            .filter(|net| net.name != "lo")
-            .count(),
-    };
+    let stats = stats::build(snapshot, history, extra, cfg);
     let text = SceneNode::Text(TextNode {
-        spans: spans::build(&stats, history),
+        spans: spans::build(&stats, history, compact),
         style: None,
         align: Align::Left,
         wrap: false,
@@ -74,7 +46,7 @@ pub(crate) fn node(
                 size: Size::Fill,
                 min: Some(10),
                 max: None,
-                node: SceneNode::Draw(draw::build(history, theme)),
+                node: SceneNode::Draw(draw::build(history, theme, compact)),
             },
         ],
     });

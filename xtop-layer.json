@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "name": "net",
   "version": "0.0.1",
-  "description": "Continuous network monitor: interfaces, traffic, packets, errors, routes, DNS and network processes",
+  "description": "Continuous network monitor: interfaces, traffic, packets, errors, routes, DNS, Wi-Fi, sockets, neighbours and processes",
   "kind": "layer",
   "runtime": "native",
   "entry": "xtop-layer-net",
@@ -64,25 +64,33 @@
     }
   ],
   "actions": [
-    { "id": "refresh", "title": "Reset traffic history", "description": "Clear the sparkline history buffers", "keys": ["r"] },
+    { "id": "refresh", "title": "Reset traffic history", "description": "Clear the history buffers, session peaks and per-process rate baselines", "keys": ["r"] },
     { "id": "toggle_compact", "title": "Toggle compact layout", "description": "Switch between full and compact sections", "keys": ["c"] },
-    { "id": "select_next", "title": "Select next process", "description": "Move selection to the next network process", "keys": ["j", "down"] },
-    { "id": "select_prev", "title": "Select previous process", "description": "Move selection to the previous network process", "keys": ["k", "up"] },
-    { "id": "cycle_sort", "title": "Cycle process sort", "description": "Sort network processes by total, received or transmitted bytes", "keys": ["s"] }
+    { "id": "toggle_view", "title": "Switch view", "description": "Toggle between the network dashboard and sockets/neighbours view", "keys": ["v"] },
+    { "id": "toggle_focus", "title": "Switch focus", "description": "Switch selection between the interface table and network processes", "keys": ["tab"] },
+    { "id": "select_next", "title": "Select next item", "description": "Move selection in the focused interface or process panel", "keys": ["j", "down"] },
+    { "id": "select_prev", "title": "Select previous item", "description": "Move selection in the focused interface or process panel", "keys": ["k", "up"] },
+    { "id": "select_iface_next", "title": "Select next interface", "description": "Switch to the next interface regardless of focus", "keys": ["l", "right"] },
+    { "id": "select_iface_prev", "title": "Select previous interface", "description": "Switch to the previous interface regardless of focus", "keys": ["h", "left"] },
+    { "id": "cycle_sort", "title": "Cycle process sort", "description": "Sort network processes by total, received, transmitted bytes or current rate", "keys": ["s"] }
   ],
   "config": {
     "fields": [
       { "key": "compact", "label": "Compact", "description": "Use the compact responsive layout", "kind": "bool", "default": false },
-      { "key": "interfaces", "label": "Interfaces", "description": "Maximum interfaces shown in the table", "kind": "integer", "default": 4 },
+      { "key": "interfaces", "label": "Interfaces", "description": "Maximum interfaces shown in the table", "kind": "integer", "default": 16 },
       { "key": "processes", "label": "Processes", "description": "Maximum network processes shown", "kind": "integer", "default": 8 },
       { "key": "history", "label": "History", "description": "Traffic history points for sparklines", "kind": "integer", "default": 60 },
-      { "key": "summary_height", "label": "Summary height", "description": "Summary panel height in rows", "kind": "integer", "default": 4 },
-      { "key": "interfaces_height", "label": "Interfaces height", "description": "Interfaces panel height in rows", "kind": "integer", "default": 8 },
+      { "key": "summary_height", "label": "Summary height", "description": "Summary panel height in rows", "kind": "integer", "default": 8 },
+      { "key": "interfaces_height", "label": "Interfaces height", "description": "Interfaces panel height in rows", "kind": "integer", "default": 7 },
       { "key": "processes_height", "label": "Processes height", "description": "Network processes panel height in rows", "kind": "integer", "default": 9 },
       { "key": "show_routes", "label": "Show routes", "description": "Show the routing table section", "kind": "bool", "default": true },
-      { "key": "show_dns", "label": "Show DNS", "description": "Show the DNS and link section", "kind": "bool", "default": true },
-      { "key": "show_errors", "label": "Show errors", "description": "Show an errors/drops column in the interface table", "kind": "bool", "default": true }
+      { "key": "show_dns", "label": "Show DNS", "description": "Show the DNS and resolver section", "kind": "bool", "default": true },
+      { "key": "show_errors", "label": "Show errors", "description": "Show an errors/drops column in the interface table", "kind": "bool", "default": true },
+      { "key": "weak_wifi_dbm", "label": "Weak Wi-Fi dBm", "description": "Signal threshold in dBm below which Wi-Fi is flagged weak", "kind": "integer", "default": -70 },
+      { "key": "saturation_pct", "label": "Saturation percent", "description": "Link utilization percentage at or above which a link is flagged saturated", "kind": "integer", "default": 80 },
+      { "key": "error_pct", "label": "Error percent", "description": "Error/drop percentage of packets at or above which an alert is raised", "kind": "number", "default": 1.0 },
+      { "key": "sample_interval_ms", "label": "Sample interval ms", "description": "Milliseconds between cached connections/neighbours samples (0 disables sampling)", "kind": "integer", "default": 2000 }
     ]
   },
-  "state": ["selection", "sort"]
+  "state": ["focus", "selection", "sort"]
 }

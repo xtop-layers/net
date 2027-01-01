@@ -2,86 +2,46 @@
 
 Continuous network monitor layer for [xtop](https://github.com/xtop-cli/xtop).
 It is a native layer (`xtop-layer-net`) speaking the `xtop-layer-api` JSON
-line protocol: it receives the kernel system snapshot and renders a responsive
-declarative scene with a `Draw` sparkline escape, plus quick one-shot CLI
-commands.
+line protocol: it consumes the kernel snapshot plus cached layer-local `sinf`
+samples and renders a responsive declarative scene with quick CLI commands.
 
 ## Install
 
 ```bash
 xtop layer install net                  # via the xtop-layers catalog
 xtop layer install /path/to/net         # local checkout (builds with cargo)
-xtop layer install net --repo /path/to/net
+xtop net                                 # open the monitor
 ```
 
 The binary is built with `cargo build --release` and staged into
 `~/.config/xtop/layers/net/`; xtop itself is never recompiled.
 
-## Interactive view
+## Quick keys
 
-```bash
-xtop net                                # opens the continuous monitor in the TUI
-xtop layer run net                      # same, explicitly
-xtop layer use net                      # make net the default TUI layer
-xtop layer use system                   # return to the native system layer
-```
+`?` help · `q`/`esc` quit · `j`/`k` or arrows move selection · `h`/`l` or
+left/right switch interfaces from anywhere · `tab` switch interfaces/processes
+focus · `v` toggle Dashboard/Sockets · `c` compact · `s` process sort ·
+`r` reset history/peaks.
 
-Keys: `?` help, `q`/`esc` quit, `r` reset history, `c` toggle compact layout,
-`j`/`k` (or arrows) select process, `s` cycle process sort.
+## Documentation
 
-The scene shows:
-
-- overview: aggregate RX/TX rates, packet rates, totals, errors/dropped and
-  dual `Draw` sparklines of traffic history;
-- interfaces: state, IPs, rates, packet rates, totals, errors/drops and link
-  details (speed, duplex, MTU, Wi-Fi SSID/signal), responsive columns;
-- network processes: top processes with TCP bytes from the snapshot, selected
-  row highlight and sort cycling;
-- routes and DNS/links panels (hidden in compact mode).
-
-## Quick commands
-
-```bash
-xtop net summary [--json] [--all]
-xtop net interfaces [--json] [--all]
-xtop net processes [--json] [--limit <n>] [--sort <rx|tx|total>]
-xtop net routes [--json]
-xtop net dns [--json]
-```
-
-Every level has English `--help` (`xtop net --help`,
-`xtop net interfaces --help`, ...).
-
-## Configuration
-
-Stored in `~/.config/xtop/layers/net/config.json` and managed with
-`xtop layer config net [get|set|reset]`:
-
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `compact` | bool | `false` | Force the compact responsive layout |
-| `interfaces` | int | `4` | Maximum interfaces shown |
-| `processes` | int | `8` | Maximum network processes shown |
-| `history` | int | `60` | Sparkline history points |
-| `summary_height` | int | `4` | Summary panel rows |
-| `interfaces_height` | int | `8` | Interfaces panel rows |
-| `processes_height` | int | `9` | Network processes panel rows |
-| `show_routes` | bool | `true` | Show routes section |
-| `show_dns` | bool | `true` | Show DNS and links section |
-| `show_errors` | bool | `true` | Show errors/drops column |
+- [Usage guide](docs/usage.md) — views, panels, keys and layout behaviour.
+- [CLI reference](docs/cli.md) — every `xtop net` command, flag, lifecycle
+  command, config command and interactive action.
+- [Configuration](docs/configuration.md) — all keys, defaults, alert thresholds
+  and the fluidity tip.
+- [Net layer reference](docs/NET.md) — protocol, data sources and scene notes.
+- [Architecture](docs/architecture.md) — modular layout and the 100-line rule.
 
 ## Development
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+./scripts/ci.sh        # fmt + clippy + tests + 100-line structure gate
+./scripts/structure.sh # source file line-limit gate only
 ```
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). Xscriptor-authored material is
-GPL; user contributions remain under the license chosen by their authors.
-Third-party layers, runtime providers and addons are independent works that
-speak the documented protocols and may use whatever license their authors
-choose.
+GPL-3.0-or-later. See [LICENSE](LICENSE). Xscriptor-authored material is GPL;
+user contributions remain under their license. Third-party layers, providers
+and addons are independent works speaking the documented protocols.

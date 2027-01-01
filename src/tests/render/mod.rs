@@ -1,4 +1,5 @@
 mod describe;
+mod features;
 mod history;
 mod scene;
 mod snapshot;

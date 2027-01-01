@@ -1,6 +1,7 @@
-//! Routes and DNS/details section for the full layout.
+//! Routes and DNS/resolver section for the full layout.
 
 mod dns;
+pub(crate) mod resolv;
 mod routes;
 
 use xtop_addon_api::model::SystemSnapshot;

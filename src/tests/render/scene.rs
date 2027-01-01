@@ -19,6 +19,8 @@ fn full_scene_contains_all_sections_and_draw_ops() {
     for needle in [
         "Network overview",
         "Interfaces",
+        "Interface detail · eth0",
+        "Wi-Fi",
         "Network processes",
         "Routes",
         "DNS and links",
@@ -26,8 +28,18 @@ fn full_scene_contains_all_sections_and_draw_ops() {
         "eth0",
         "wlan0",
         "wifi LabNet",
+        "5200 MHz ch40 5 GHz",
         "curl",
-        "1.1.1.1",
+        "cmd: curl https://example.test",
+        "1.1.1.1(dup)",
+        "v6: 2001:4860:4860::8888",
+        "192.168.1.1(priv)",
+        "Search:",
+        "Options:",
+        "Resolver:",
+        "Default: via 192.168.1.1 dev eth0 metric 100",
+        "IPv4 2 · IPv6 1",
+        "UG",
     ] {
         assert!(json.contains(needle), "missing {needle}");
     }
@@ -51,4 +63,6 @@ fn compact_layout_is_responsive_and_hides_details() {
     assert!(json.contains("Network processes"));
     assert!(!json.contains("Routes"));
     assert!(!json.contains("DNS and links"));
+    assert!(!json.contains("Interface detail"));
+    assert!(!json.contains("Wi-Fi"));
 }

@@ -1,0 +1,2 @@
+# Migration allowlist for scripts/structure.sh — intentionally empty.
+# Every in-scope file in this repository is at 100 lines or fewer.

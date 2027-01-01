@@ -1,8 +1,9 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 use xtop_addon_api::model::NetworkInfo;
 
-use super::{History, Prev};
+use super::counters::{push_capped, push_f64};
+use super::types::{Counters, History};
 
 impl History {
     pub(crate) fn update(
@@ -17,58 +18,50 @@ impl History {
         let tx_speed: f64 = networks.iter().map(|net| net.tx_speed).sum();
         push_capped(&mut self.rx_speed, (x, rx_speed), max_points);
         push_capped(&mut self.tx_speed, (x, tx_speed), max_points);
+        if rx_speed.is_finite() {
+            self.peak_rx_speed = self.peak_rx_speed.max(rx_speed);
+        }
+        if tx_speed.is_finite() {
+            self.peak_tx_speed = self.peak_tx_speed.max(tx_speed);
+        }
         let elapsed = self
             .prev
             .as_ref()
             .map(|prev| unix_time.saturating_sub(prev.unix_time))
             .filter(|elapsed| *elapsed > 0)
             .unwrap_or(1) as f64;
-        let mut total_rx_rate = 0.0;
-        let mut total_tx_rate = 0.0;
-        let mut next_rx = HashMap::with_capacity(networks.len());
-        let mut next_tx = HashMap::with_capacity(networks.len());
-        self.packet_rates.clear();
+        let prev = self.prev.as_ref();
+        self.rates.clear();
+        let mut next_counters = HashMap::with_capacity(networks.len());
+        let mut next_history = HashMap::with_capacity(networks.len());
+        let (mut rx_packets, mut tx_packets, mut errors, mut drops) = (0.0, 0.0, 0.0, 0.0);
         for net in networks {
-            let (rx_prev, tx_prev) = self
-                .prev
-                .as_ref()
-                .map(|prev| {
-                    (
-                        prev.rx_packets
-                            .get(&net.name)
-                            .copied()
-                            .unwrap_or(net.rx_packets),
-                        prev.tx_packets
-                            .get(&net.name)
-                            .copied()
-                            .unwrap_or(net.tx_packets),
-                    )
-                })
-                .unwrap_or((net.rx_packets, net.tx_packets));
-            let rx_rate = net.rx_packets.saturating_sub(rx_prev) as f64 / elapsed;
-            let tx_rate = net.tx_packets.saturating_sub(tx_prev) as f64 / elapsed;
-            self.packet_rates
-                .insert(net.name.clone(), (rx_rate, tx_rate));
-            total_rx_rate += rx_rate;
-            total_tx_rate += tx_rate;
-            next_rx.insert(net.name.clone(), net.rx_packets);
-            next_tx.insert(net.name.clone(), net.tx_packets);
+            let counters = Counters::from_net(net);
+            let rates = prev
+                .and_then(|prev| prev.counters.get(&net.name).copied())
+                .map(|previous| counters.delta(previous, elapsed))
+                .unwrap_or_default();
+            rx_packets += rates.rx_packets;
+            tx_packets += rates.tx_packets;
+            errors += rates.rx_errors + rates.tx_errors;
+            drops += rates.rx_dropped + rates.tx_dropped;
+            self.rates.insert(net.name.clone(), rates);
+            next_counters.insert(net.name.clone(), counters);
+            let mut iface = self.iface_history.remove(&net.name).unwrap_or_default();
+            push_f64(&mut iface.rx, net.rx_speed, max_points);
+            push_f64(&mut iface.tx, net.tx_speed, max_points);
+            next_history.insert(net.name.clone(), iface);
         }
-        self.last_rx_packet_rate = total_rx_rate;
-        self.last_tx_packet_rate = total_tx_rate;
-        push_capped(&mut self.rx_packet_rate, (x, total_rx_rate), max_points);
-        push_capped(&mut self.tx_packet_rate, (x, total_tx_rate), max_points);
-        self.prev = Some(Prev {
+        self.iface_history = next_history;
+        self.finish_rates(
+            x,
+            rx_packets,
+            tx_packets,
+            errors,
+            drops,
+            max_points,
             unix_time,
-            rx_packets: next_rx,
-            tx_packets: next_tx,
-        });
-    }
-}
-
-fn push_capped(queue: &mut VecDeque<(f64, f64)>, point: (f64, f64), max: usize) {
-    queue.push_back(point);
-    while queue.len() > max.max(2) {
-        queue.pop_front();
+            next_counters,
+        );
     }
 }
